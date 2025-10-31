@@ -10,7 +10,7 @@ const Button = ({ children, onClick, disabled, variant = "default", className = 
   if (variant === "default") classes += "bg-slate-900 text-white hover:bg-slate-800";
   if (variant === "outline") classes += "border border-slate-200 bg-white hover:bg-slate-900 text-slate-900 hover:bg-slate-50";
   if (variant === "secondary") classes += "bg-slate-100 text-slate-900 hover:bg-slate-200";
-  if (variant === "ghost") classes += "hover:bg-slate-100";
+  if (variant === "ghost") classes += "bg-slate-900 text-white hover:bg-slate-800";
   if (variant === "destructive") classes += "bg-red-600 text-white hover:bg-red-500";
   return <button className={`${classes} ${className} ${disabled ? 'opacity-50 cursor-not-allowed' : ''}`} onClick={onClick} disabled={disabled}>{children}</button>;
 };
