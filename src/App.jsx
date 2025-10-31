@@ -32,19 +32,26 @@ const Badge = ({ children, variant = "default", className = "" }) => {
   return <div className={`${classes} ${className}`}>{children}</div>;
 };
 
-// SIMPLIFIED MOCK SELECT
 const Select = ({ value, onValueChange, options, placeholder = "Select..." }) => {
   const [isOpen, setIsOpen] = useState(false);
   const triggerRef = React.useRef(null);
+  const dropdownRef = React.useRef(null); // Add ref for dropdown
   
   const selectedLabel = React.useMemo(() => {
+    if (!value) return placeholder;
     const selectedOption = options.find(opt => opt.value === value);
     return selectedOption ? selectedOption.label : placeholder;
   }, [value, options, placeholder]);
 
   useEffect(() => {
     const handleClickOutside = (event) => {
-      if (triggerRef.current && !triggerRef.current.contains(event.target)) {
+      // Check if click is outside BOTH trigger AND dropdown
+      if (
+        triggerRef.current && 
+        !triggerRef.current.contains(event.target) &&
+        dropdownRef.current &&
+        !dropdownRef.current.contains(event.target)
+      ) {
         setIsOpen(false);
       }
     };
@@ -64,7 +71,10 @@ const Select = ({ value, onValueChange, options, placeholder = "Select..." }) =>
         </button>
       </div>
       {isOpen && (
-        <div className="absolute z-10 mt-1 w-full rounded-md border border-slate-200 bg-white shadow-lg max-h-60 overflow-y-auto">
+        <div 
+          ref={dropdownRef} // Add ref here
+          className="absolute z-10 mt-1 w-full rounded-md border border-slate-200 bg-white shadow-lg max-h-60 overflow-y-auto"
+        >
           {options.map((option) => (
             <div
               key={option.value}
@@ -82,7 +92,6 @@ const Select = ({ value, onValueChange, options, placeholder = "Select..." }) =>
     </div>
   );
 };
-
 
 // Lucide icons (as inline SVGs for single file)
 const LogIn = (props) => <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/></svg>;
