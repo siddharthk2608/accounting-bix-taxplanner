@@ -8,7 +8,7 @@ const CardContent = ({ children, className = "" }) => <div className={`p-6 pt-0 
 const Button = ({ children, onClick, disabled, variant = "default", className = "" }) => {
   let classes = "inline-flex items-center justify-center whitespace-nowrap rounded-lg text-sm font-medium transition-colors h-10 px-4 py-2 ";
   if (variant === "default") classes += "bg-slate-900 text-white hover:bg-slate-800";
-  if (variant === "outline") classes += "border border-slate-200 bg-white hover:bg-slate-900 text-slate-900 hover:bg-slate-50";
+  if (variant === "outline") classes += "border border-slate-200 bg-white hover:bg-slate-900 text-slate-900 hover:bg-slate-50 hover:text-white";
   if (variant === "secondary") classes += "bg-slate-100 text-slate-900 hover:bg-slate-200";
   if (variant === "ghost") classes += "bg-slate-900 text-white hover:bg-slate-800";
   if (variant === "destructive") classes += "bg-red-600 text-white hover:bg-red-500";
@@ -392,14 +392,19 @@ const TEMPLATE = [
 export default function App() {
   const template = TEMPLATE;
   const [step, setStep] = useState(0);
+  // const [answers, setAnswers] = useState(() => {
+  //   try { 
+  //     const stored = localStorage.getItem(STORAGE_KEY);
+  //     return stored ? JSON.parse(stored) : {};
+  //   } catch (e) { 
+  //     console.error("Failed to load state from localStorage:", e);
+  //     return {}; 
+  //   }
+  // });
+  // Clear localStorage on every page load
   const [answers, setAnswers] = useState(() => {
-    try { 
-      const stored = localStorage.getItem(STORAGE_KEY);
-      return stored ? JSON.parse(stored) : {};
-    } catch (e) { 
-      console.error("Failed to load state from localStorage:", e);
-      return {}; 
-    }
+  localStorage.removeItem(STORAGE_KEY);
+  return {};
   });
   const [toast, setToast] = useState({ message: '', type: 'success' });
   const currentSection = template[step];
