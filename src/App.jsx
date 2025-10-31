@@ -189,7 +189,7 @@ function QuestionInput({ q, answers, setAnswer, isSpouseField = false }) {
       {q.type === 'ssn' && (
         <div className="flex gap-2 items-center">
           <Input value={answer} placeholder="Enter SSN" onChange={(e) => setAnswer(q.id, e.target.value)} maxLength={11} />
-          <div className="text-sm text-muted-foreground">{answer ? pseudoEncrypt(answer) : 'Masked Preview'}</div>
+          {/* <div className="text-sm text-muted-foreground">{answer ? pseudoEncrypt(answer) : 'Masked Preview'}</div> */}
         </div>
       )}
       {q.type === 'boolean' && (
