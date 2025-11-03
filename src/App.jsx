@@ -35,7 +35,7 @@ const Badge = ({ children, variant = "default", className = "" }) => {
 const Select = ({ value, onValueChange, options, placeholder = "Select..." }) => {
   const [isOpen, setIsOpen] = useState(false);
   const triggerRef = React.useRef(null);
-  const dropdownRef = React.useRef(null); // Add ref for dropdown
+  const dropdownRef = React.useRef(null);
   
   const selectedLabel = React.useMemo(() => {
     if (!value) return placeholder;
@@ -45,7 +45,6 @@ const Select = ({ value, onValueChange, options, placeholder = "Select..." }) =>
 
   useEffect(() => {
     const handleClickOutside = (event) => {
-      // Check if click is outside BOTH trigger AND dropdown
       if (
         triggerRef.current && 
         !triggerRef.current.contains(event.target) &&
@@ -72,7 +71,7 @@ const Select = ({ value, onValueChange, options, placeholder = "Select..." }) =>
       </div>
       {isOpen && (
         <div 
-          ref={dropdownRef} // Add ref here
+          ref={dropdownRef}
           className="absolute z-10 mt-1 w-full rounded-md border border-slate-200 bg-white shadow-lg max-h-60 overflow-y-auto"
         >
           {options.map((option) => (
@@ -101,6 +100,8 @@ const CheckCircle2 = (props) => <svg {...props} xmlns="http://www.w3.org/2000/sv
 const ChevronDown = (props) => <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6"/></svg>;
 const Plus = (props) => <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>;
 const Trash2 = (props) => <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>;
+const Upload = (props) => <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>;
+const Loader = (props) => <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="12" x2="12" y1="2" y2="6"/><line x1="12" x2="12" y1="18" y2="22"/><line x1="4.93" x2="7.76" y1="4.93" y2="7.76"/><line x1="16.24" x2="19.07" y1="16.24" y2="19.07"/><line x1="2" x2="6" y1="12" y2="12"/><line x1="18" x2="22" y1="12" y2="12"/><line x1="4.93" x2="7.76" y1="19.07" y2="16.24"/><line x1="16.24" x2="19.07" y1="7.76" y2="4.93"/></svg>;
 
 // --- Constants and Utility Functions ---
 const BRAND = { name: "Accountingbiz", portal: "Accountingbiz Tax Planning Portal", year: "2024" };
@@ -134,363 +135,484 @@ function pseudoEncrypt(str = "") {
 
 // --- Custom Components ---
 
-/** Renders a temporary notification message (replacement for alert()) */
 function MessageToast({ message, type, onClose }) {
   if (!message) return null;
 
-  let bgColor = "bg-slate-900";
-  let Icon = CheckCircle2;
-  if (type === 'error') {
-    bgColor = "bg-red-600";
-    Icon = Lock;
-  }
-  if (type === 'info') {
-    bgColor = "bg-blue-600";
-    Icon = LogIn;
-  }
-
-  useEffect(() => {
-    const timer = setTimeout(onClose, 5000);
-    return () => clearTimeout(timer);
-  }, [message, onClose]);
-
-  return (
-    <div className={`fixed bottom-4 right-4 z-50 p-4 rounded-lg text-white shadow-xl flex items-center gap-3 ${bgColor}`}>
-      <Icon className="h-5 w-5" />
-      <span className="text-sm">{message}</span>
-      <button onClick={onClose} className="ml-4 opacity-70 hover:opacity-100">&times;</button>
-    </div>
-  );
-}
-
-/** Renders a single input field based on its type */
-function QuestionInput({ q, answers, setAnswer, isSpouseField = false }) {
-  const answer = answers[q.id] ?? '';
-  const isMarried = answers.are_you_married_;
-
-  // Conditional rendering for spouse fields
-  if (isSpouseField && !isMarried && q.id !== 'are_you_married_') {
-    return null;
-  }
+  const color = type === 'error' ? 'bg-red-100 border-red-400 text-red-700' : 
+                type === 'success' ? 'bg-green-100 border-green-400 text-green-700' : 
+                'bg-blue-100 border-blue-400 text-blue-700';
   
-  // Select options handling
-  let selectOptions = [];
-  if (q.type === 'select-state') selectOptions = STATES;
-  if (q.type === 'select-filing') selectOptions = FILING_STATUSES;
-  if (q.type === 'select-own-rent') selectOptions = OWNERSHIP_OPTIONS;
-
   return (
-    <div key={q.id} className="space-y-1">
-      <label className="block text-sm font-medium text-slate-700">{q.label}</label>
-      {q.type === 'text' && <Input value={answer} onChange={(e) => setAnswer(q.id, e.target.value)} />}
-      {q.type === 'textarea' && <Textarea value={answer} onChange={(e) => setAnswer(q.id, e.target.value)} />}
-      {q.type === 'number' && <Input type="number" value={answer} onChange={(e) => setAnswer(q.id, e.target.value)} />}
-      {q.type === 'date' && <Input type="date" value={answer} onChange={(e) => setAnswer(q.id, e.target.value)} />}
-      {q.type === 'ssn' && (
-        <div className="flex gap-2 items-center">
-          <Input value={answer} placeholder="Enter SSN" onChange={(e) => setAnswer(q.id, e.target.value)} maxLength={11} />
-          {/* <div className="text-sm text-muted-foreground">{answer ? pseudoEncrypt(answer) : 'Masked Preview'}</div> */}
-        </div>
-      )}
-      {q.type === 'boolean' && (
-        <div className="flex items-center gap-3">
-          <Switch checked={!!answer} onCheckedChange={(v) => setAnswer(q.id, v)} />
-          <div className="text-sm text-slate-900">{answer ? 'Yes' : 'No'}</div>
-        </div>
-      )}
-      {(q.type === 'select-state' || q.type === 'select-filing' || q.type === 'select-own-rent') && (
-        <Select 
-          value={answer} 
-          onValueChange={(v) => setAnswer(q.id, v)} 
-          options={selectOptions}
-          placeholder={`Select ${q.label.toLowerCase()}`}
-        />
-      )}
-    </div>
-  );
-}
-
-/** Component for managing a list of dependent children */
-function DependentForm({ answers, setAnswers, setToast }) {
-  const children = answers.dependents || [];
-  const hasChildren = answers.do_you_have_any_children_;
-
-  const DEPENDENT_FIELDS = [
-    { id: "name", label: "Dependent's Name", type: "text" },
-    { id: "dob", label: "Date of Birth", type: "date" },
-    { id: "earning_capacity", label: `Earning Capacity (in ${BRAND.year})`, type: "number" },
-    { id: "projected_income", label: "Projected Income (not from your business)", type: "number" },
-    { id: "live_with_you", label: "Does this dependent live with you?", type: "boolean" },
-    { id: "is_student", label: "Is this dependent child a college student?", type: "boolean" },
-    { id: "tuition_paid", label: "Tuition paid annually", type: "number" },
-  ];
-
-  const updateChild = (index, field, value) => {
-    setAnswers(s => {
-      const newDependents = [...(s.dependents || [])];
-      newDependents[index] = { ...newDependents[index], [field]: value };
-      return { ...s, dependents: newDependents };
-    });
-  };
-
-  const addChild = () => {
-    const newId = `dep-${Date.now()}`;
-    setAnswers(s => ({
-      ...s,
-      dependents: [...(s.dependents || []), { id: newId, name: `New Dependent ${children.length + 1}` }]
-    }));
-    setToast({ message: "New dependent added. Fill out their details.", type: 'info' });
-  };
-
-  const removeChild = (id) => {
-    setAnswers(s => ({
-      ...s,
-      dependents: s.dependents.filter(d => d.id !== id)
-    }));
-    setToast({ message: "Dependent removed successfully.", type: 'info' });
-  };
-
-  if (!hasChildren) {
-    return (
-      <CardContent>
-        <p className="text-sm text-muted-foreground">Please switch the "Do you have any children?" field to **Yes** above to enable this section.</p>
-      </CardContent>
-    );
-  }
-
-  return (
-    <CardContent className="space-y-6">
-      <div className="flex justify-end">
-        <Button onClick={addChild}><Plus className="h-4 w-4 mr-2" /> Add Dependent</Button>
+    <div className="fixed bottom-4 right-4 z-50 animate-slide-up">
+      <div className={`${color} border px-4 py-3 rounded-lg shadow-lg max-w-md flex items-center gap-3`}>
+        <span className="flex-1 text-sm">{message}</span>
+        <button onClick={onClose} className="text-lg font-bold leading-none">&times;</button>
       </div>
-
-      {children.length === 0 ? (
-        <div className="text-center py-6 border-2 border-dashed rounded-lg text-slate-500">
-          <p>No dependents added yet. Click "Add Dependent" to begin.</p>
-        </div>
-      ) : (
-        children.map((child, index) => (
-          <Card key={child.id} className="shadow-md">
-            <CardHeader className="flex flex-row items-center justify-between p-4 bg-slate-50 rounded-t-xl">
-              <CardTitle className="text-base">{child.name || `Dependent #${index + 1}`}</CardTitle>
-              <Button variant="destructive" size="sm" onClick={() => removeChild(child.id)}>
-                <Trash2 className="h-4 w-4" />
-              </Button>
-            </CardHeader>
-            <CardContent className="p-4 pt-4 space-y-3">
-              {DEPENDENT_FIELDS.map(field => (
-                <div key={field.id} className="space-y-1">
-                  <label className="block text-sm font-medium text-slate-700">{field.label}</label>
-                  {field.type === 'text' && <Input value={child[field.id] || ''} onChange={(e) => updateChild(index, field.id, e.target.value)} />}
-                  {field.type === 'date' && <Input type="date" value={child[field.id] || ''} onChange={(e) => updateChild(index, field.id, e.target.value)} />}
-                  {field.type === 'number' && <Input type="number" value={child[field.id] || ''} onChange={(e) => updateChild(index, field.id, e.target.value)} />}
-                  {field.type === 'boolean' && (
-                    <div className="flex items-center gap-3">
-                      <Switch checked={!!child[field.id]} onCheckedChange={(v) => updateChild(index, field.id, v)} />
-                      <div className="text-sm text-slate-900">{child[field.id] ? 'Yes' : 'No'}</div>
-                    </div>
-                  )}
-                </div>
-              ))}
-            </CardContent>
-          </Card>
-        ))
-      )}
-    </CardContent>
+    </div>
   );
 }
 
-// --- Full Template Data Structure (Updated from CSV snippet) ---
+function PDFUploadSection({ onUploadSuccess, setToast, isUploading, setIsUploading }) {
+  const [selectedFile, setSelectedFile] = useState(null);
+  const fileInputRef = React.useRef(null);
 
-const TEMPLATE = [
-  {
-    "title": "PERSONAL & FILING STATUS",
-    "questions": [
-      // Primary Taxpayer
-      { "id": "your_first_name", "label": "Your first name", "type": "text" },
-      { "id": "your_last_name", "label": "Your last name", "type": "text" },
-      { "id": "your_date_of_birth", "label": "Your date of birth", "type": "date" },
-      { "id": "your_social_security_number", "label": "Your Social Security number", "type": "ssn" },
-      { "id": "your_occupation", "label": "Your occupation", "type": "text" },
-      { "id": "are_you_married_", "label": "Are you married?", "type": "boolean" },
-      { "id": "what_is_your_current_filing_status_", "label": "What is your current filing status?", "type": "select-filing" },
-      // Spouse (Conditional)
-      { "id": "spouse_s_first_name", "label": "Spouse's first name", "type": "text", "is_spouse": true },
-      { "id": "spouse_s_last_name", "label": "Spouse's last name", "type": "text", "is_spouse": true },
-      { "id": "spouse_s_date_of_birth", "label": "Spouse's date of birth", "type": "date", "is_spouse": true },
-      { "id": "spouse_s_social_security_number", "label": "Spouse's Social Security number", "type": "ssn", "is_spouse": true },
-      { "id": "spouse_s_occupation", "label": "Spouse's occupation", "type": "text", "is_spouse": true },
-    ]
-  },
-  {
-    "title": "WAGES & INCOME ESTIMATES",
-    "questions": [
-      { "id": "wages_current_year_not_owned", "label": `Your total annual wages from businesses you do NOT directly own (Estimate ${BRAND.year})`, "type": "number" },
-      { "id": "wages_next_year_not_owned", "label": `Your total annual wages from businesses you do NOT directly own (Projection ${parseInt(BRAND.year) + 1})`, "type": "number" },
-      { "id": "spouse_wages_current_year_not_owned", "label": `Spouse's total annual wages from businesses you do NOT directly own (Estimate ${BRAND.year})`, "type": "number", "is_spouse": true },
-      { "id": "spouse_wages_next_year_not_owned", "label": `Spouse's total annual wages from businesses you do NOT directly own (Projection ${parseInt(BRAND.year) + 1})`, "type": "number", "is_spouse": true },
-      { "id": "other_income_notes", "label": "Notes on other income (Investments, Rental Income, etc.)", "type": "textarea" },
-    ]
-  },
-  {
-    "title": "DEPENDENT CHILDREN",
-    "questions": [
-      { "id": "do_you_have_any_children_", "label": "Do you have any children you plan to claim as dependents?", "type": "boolean" },
-    ],
-    "special_component": "DependentForm"
-  },
-  {
-    "title": "PRIMARY RESIDENCE & EXPENSES",
-    "questions": [
-      { "id": "your_street_address", "label": "Your street address", "type": "text" },
-      { "id": "your_city", "label": "Your city", "type": "text" },
-      { "id": "your_state", "label": "Your state", "type": "select-state" },
-      { "id": "your_zip_code", "label": "Your zip code", "type": "text" },
-      { "id": "do_you_rent_or_own", "label": "Do you rent or own your home?", "type": "select-own-rent" },
-      { "id": "annual_rent_cost", "label": "Annual rent cost (if renting)", "type": "number", "conditional": (a) => a.do_you_rent_or_own === 'rent' },
-      { "id": "annual_mortgage_interest", "label": "Annual mortgage interest (if owning)", "type": "number", "conditional": (a) => a.do_you_rent_or_own === 'own' },
-    ]
-  },
-  {
-    "title": "HOME OFFICE DEDUCTIONS",
-    "questions": [
-      { "id": "plan_work_at_home", "label": "Do you plan to perform work-related tasks at home?", "type": "boolean" },
-      { "id": "home_square_footage", "label": "Total home square footage", "type": "number", "conditional": (a) => !!a.plan_work_at_home },
-      { "id": "home_office_square_footage", "label": "Dedicated home office square footage", "type": "number", "conditional": (a) => !!a.plan_work_at_home },
-      { "id": "home_office_expenses_notes", "label": "Notes on utility/insurance expenses for home office", "type": "textarea" },
-    ]
-  },
-  {
-    "title": "BUSINESS CREDITS (WOTC)",
-    "questions": [
-      { "id": "wotc_group1", "label": "Total employees: Qualified Veteran (less than 1 year post-discharge)", "type": "number" },
-      { "id": "wotc_group2", "label": "Total employees: Qualified Veteran (unemployed 4-6 months)", "type": "number" },
-      { "id": "wotc_group3", "label": "Total employees: Qualified Veteran (unemployed 6+ months)", "type": "number" },
-      { "id": "wotc_group4", "label": "Total employees: Qualified Veteran with disability (unemployed 6+ months)", "type": "number" },
-      { "id": "wotc_group5", "label": "Total employees: Qualified Summer Youth Employee", "type": "number" },
-      { "id": "wotc_group6", "label": "Total employees: Long-Term Family Assistance recipients", "type": "number" },
-    ]
-  },
-  {
-    "title": "INTERNATIONAL BUSINESS",
-    "questions": [
-      { "id": "export_net_profit", "label": `Expected net profit/loss in ${BRAND.year} from export property exclusively`, "type": "number" },
-      { "id": "export_gross_revenue", "label": `Expected gross revenue in ${BRAND.year} from export property exclusively`, "type": "number" },
-      { "id": "international_notes", "label": "Notes on international income/activities", "type": "textarea" },
-    ]
-  },
-  {
-    "title": "PLANNING NOTES & REVIEW",
-    "questions": [
-      { "id": "client_notes", "label": "Please provide any additional notes or questions for your tax preparer.", "type": "textarea" }
-    ]
-  }
-];
+  const handleFileChange = (e) => {
+    const file = e.target.files[0];
+    if (file && file.type === 'application/pdf') {
+      setSelectedFile(file);
+      setToast({ message: `Selected: ${file.name}`, type: 'success' });
+    } else {
+      setToast({ message: 'Please select a valid PDF file', type: 'error' });
+      setSelectedFile(null);
+    }
+  };
 
-// --- Main Application Component ---
-
-export default function App() {
-  const template = TEMPLATE;
-  const [step, setStep] = useState(0);
-  // const [answers, setAnswers] = useState(() => {
-  //   try { 
-  //     const stored = localStorage.getItem(STORAGE_KEY);
-  //     return stored ? JSON.parse(stored) : {};
-  //   } catch (e) { 
-  //     console.error("Failed to load state from localStorage:", e);
-  //     return {}; 
-  //   }
-  // });
-  // Clear localStorage on every page load
-  const [answers, setAnswers] = useState(() => {
-  localStorage.removeItem(STORAGE_KEY);
-  return {};
-  });
-  const [toast, setToast] = useState({ message: '', type: 'success' });
-  const currentSection = template[step];
-
-  // Auto-save effect
-  useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(answers));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [answers]);
-
-  // Toast management
-  const handleToastClose = useCallback(() => setToast({ message: '', type: 'success' }), []);
-  
-  // Update state function
-  const setAnswer = useCallback((id, value) => {
-    // Convert empty string/null from number inputs back to 0 or null if appropriate, 
-    // but for booleans, allow setting to true/false.
-    let cleanValue = value;
-    if (typeof value === 'string' && value.trim() === '') {
-        const question = TEMPLATE.flatMap(t => t.questions).find(q => q.id === id);
-        if (question && question.type === 'number') {
-            cleanValue = 0;
-        } else {
-            cleanValue = '';
-        }
+  const handleUpload = async () => {
+    if (!selectedFile) {
+      setToast({ message: 'Please select a PDF file first', type: 'error' });
+      return;
     }
 
-    setAnswers(s => ({ ...s, [id]: cleanValue }));
-  }, []);
-  
-  // Update state function for complex structures (used by DependentForm)
-  const setAnswersState = useCallback((setter) => {
-      setAnswers(setter);
+    setIsUploading(true);
+    const formData = new FormData();
+    formData.append('file', selectedFile);
+
+    try {
+      const response = await fetch('http://localhost:8000/process-tax-return', {
+        method: 'POST',
+        body: formData,
+      });
+
+      if (!response.ok) {
+        throw new Error(`Upload failed: ${response.statusText}`);
+      }
+
+      const data = await response.json();
+      
+      if (data.success && data.answers) {
+        onUploadSuccess(data.answers);
+        setSelectedFile(null);
+        if (fileInputRef.current) {
+          fileInputRef.current.value = '';
+        }
+      } else {
+        throw new Error(data.message || 'Failed to extract data from PDF');
+      }
+    } catch (error) {
+      console.error('Upload error:', error);
+      setToast({ 
+        message: `Upload failed: ${error.message}`, 
+        type: 'error' 
+      });
+    } finally {
+      setIsUploading(false);
+    }
+  };
+
+  return (
+    <Card className="mb-4 bg-gradient-to-br from-blue-50 to-indigo-50">
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2">
+          <Upload className="h-5 w-5" />
+          Auto-Fill from PDF
+        </CardTitle>
+        <CardDescription>
+          Upload your tax return PDF to automatically extract and fill the form
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        <div className="space-y-4">
+          <div className="flex items-center gap-3">
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept=".pdf"
+              onChange={handleFileChange}
+              className="flex-1 text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-slate-900 file:text-white hover:file:bg-slate-800 cursor-pointer"
+              disabled={isUploading}
+            />
+          </div>
+          
+          {selectedFile && (
+            <div className="flex items-center justify-between p-3 bg-white rounded-lg border border-slate-200">
+              <div className="flex items-center gap-2">
+                <FileText className="h-5 w-5 text-slate-500" />
+                <span className="text-sm font-medium">{selectedFile.name}</span>
+                <span className="text-xs text-slate-500">
+                  ({(selectedFile.size / 1024 / 1024).toFixed(2)} MB)
+                </span>
+              </div>
+              <Button
+                onClick={handleUpload}
+                disabled={isUploading}
+                className="ml-2"
+              >
+                {isUploading ? (
+                  <>
+                    <Loader className="mr-2 h-4 w-4 animate-spin" />
+                    Processing...
+                  </>
+                ) : (
+                  <>
+                    <Upload className="mr-2 h-4 w-4" />
+                    Upload & Extract
+                  </>
+                )}
+              </Button>
+            </div>
+          )}
+          
+          <p className="text-xs text-slate-500">
+            💡 The form will be auto-filled with extracted data. You can modify any field afterwards.
+          </p>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
+function DependentInputRow({ dep, onUpdate, onRemove, index }) {
+  return (
+    <div className="p-4 border rounded-lg bg-slate-50 space-y-3">
+      <div className="flex items-center justify-between">
+        <label className="font-semibold text-sm text-slate-700">Dependent #{index + 1}</label>
+        <button onClick={onRemove} className="text-red-600 hover:text-red-700"><Trash2 className="h-4 w-4" /></button>
+      </div>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div>
+          <label className="block text-xs text-slate-600 mb-1">First Name</label>
+          <Input value={dep.first_name || ""} onChange={(e) => onUpdate({ ...dep, first_name: e.target.value })} placeholder="First name" />
+        </div>
+        <div>
+          <label className="block text-xs text-slate-600 mb-1">Last Name</label>
+          <Input value={dep.last_name || ""} onChange={(e) => onUpdate({ ...dep, last_name: e.target.value })} placeholder="Last name" />
+        </div>
+      </div>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div>
+          <label className="block text-xs text-slate-600 mb-1">Date of Birth</label>
+          <Input type="date" value={dep.date_of_birth || ""} onChange={(e) => onUpdate({ ...dep, date_of_birth: e.target.value })} />
+        </div>
+        <div>
+          <label className="block text-xs text-slate-600 mb-1">SSN (Last 4)</label>
+          <Input value={dep.ssn_last_four || ""} onChange={(e) => onUpdate({ ...dep, ssn_last_four: e.target.value })} placeholder="1234" maxLength="4" />
+        </div>
+      </div>
+      <div>
+        <label className="block text-xs text-slate-600 mb-1">Relationship</label>
+        <Select
+          value={dep.relationship || ""}
+          onValueChange={(val) => onUpdate({ ...dep, relationship: val })}
+          options={[
+            { value: "child", label: "Child" },
+            { value: "stepchild", label: "Stepchild" },
+            { value: "sibling", label: "Sibling" },
+            { value: "other", label: "Other" },
+          ]}
+          placeholder="Select relationship"
+        />
+      </div>
+    </div>
+  );
+}
+
+function DependentForm({ answers, setAnswers, setToast }) {
+  const dependents = answers.dependents || [];
+
+  const addDependent = () => {
+    setAnswers((prev) => ({
+      ...prev,
+      dependents: [...(prev.dependents || []), { first_name: "", last_name: "", date_of_birth: "", ssn_last_four: "", relationship: "" }],
+    }));
+    setToast({ message: 'Added a new dependent row', type: 'info' });
+  };
+
+  const updateDependent = (idx, updated) => {
+    const newDeps = [...dependents];
+    newDeps[idx] = updated;
+    setAnswers((prev) => ({ ...prev, dependents: newDeps }));
+  };
+
+  const removeDependent = (idx) => {
+    const newDeps = dependents.filter((_, i) => i !== idx);
+    setAnswers((prev) => ({ ...prev, dependents: newDeps }));
+    setToast({ message: 'Removed dependent', type: 'success' });
+  };
+
+  return (
+    <div className="space-y-4">
+      {dependents.map((dep, i) => (
+        <DependentInputRow key={i} dep={dep} index={i} onUpdate={(u) => updateDependent(i, u)} onRemove={() => removeDependent(i)} />
+      ))}
+      <Button variant="outline" onClick={addDependent} className="w-full">
+        <Plus className="mr-2 h-4 w-4" /> Add Dependent
+      </Button>
+    </div>
+  );
+}
+
+function QuestionInput({ q, answers, setAnswer, isSpouseField }) {
+  const value = answers[q.id] ?? "";
+
+  const renderInput = () => {
+    if (q.type === "bool") {
+      return (
+        <div className="flex items-center space-x-3">
+          <Switch checked={Boolean(value)} onCheckedChange={(c) => setAnswer(q.id, c)} />
+          <span className="text-sm font-medium">{value ? "Yes" : "No"}</span>
+        </div>
+      );
+    }
+    if (q.type === "select") {
+      return <Select value={value} onValueChange={(val) => setAnswer(q.id, val)} options={q.options || []} placeholder={q.placeholder || "Select..."} />;
+    }
+    if (q.type === "textarea") {
+      return <Textarea value={value} onChange={(e) => setAnswer(q.id, e.target.value)} placeholder={q.placeholder || ""} />;
+    }
+    if (q.type === "date") {
+      return <Input type="date" value={value} onChange={(e) => setAnswer(q.id, e.target.value)} placeholder={q.placeholder || ""} />;
+    }
+    if (q.type === "ssn") {
+      const display = pseudoEncrypt(value);
+      return (
+        <div className="flex items-center gap-2">
+          <Input type="text" value={value} onChange={(e) => setAnswer(q.id, e.target.value)} placeholder={q.placeholder || "XXX-XX-XXXX"} maxLength="11" />
+          {display && <span className="text-xs text-slate-500 font-mono">{display}</span>}
+        </div>
+      );
+    }
+    return <Input type={q.type || "text"} value={value} onChange={(e) => setAnswer(q.id, e.target.value)} placeholder={q.placeholder || ""} />;
+  };
+
+  return (
+    <div className="space-y-2">
+      <label className="block text-sm font-medium text-slate-700">
+        {q.label} {q.required && <span className="text-red-500">*</span>}
+        {isSpouseField && <Badge variant="secondary" className="ml-2">Spouse</Badge>}
+      </label>
+      {q.help && <p className="text-xs text-slate-500">{q.help}</p>}
+      {renderInput()}
+    </div>
+  );
+}
+
+// --- MAIN APPLICATION COMPONENT ---
+export default function App() {
+  // const [answers, setAnswersState] = useState(() => {
+  //   try {
+  //     const saved = localStorage.getItem(STORAGE_KEY);
+  //     return saved ? JSON.parse(saved) : {};
+  //   } catch {
+  //     return {};
+  //   }
+  // });
+
+  const [answers, setAnswersState] = useState(() => {
+  // Remove localStorage loading - start with empty state
+  return {};
+  });
+
+  const [step, setStep] = useState(0);
+  const [toast, setToast] = useState({ message: "", type: "" });
+  const [isUploading, setIsUploading] = useState(false);
+
+  const setAnswers = useCallback((updater) => {
+    setAnswersState((prev) => {
+      const next = typeof updater === 'function' ? updater(prev) : updater;
+      // localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+      return next;
+    });
   }, []);
 
-  // Navigation
-  function goNext() {
-    if (step < template.length - 1) setStep(s => s + 1);
-    else setToast({ message: 'You reached the final section. Use the Review & Export card.', type: 'info' });
-  }
-  function goPrev() {
-    if (step > 0) setStep(s => s - 1);
-  }
-  function goToStep(i) {
-    if (i >= 0 && i < template.length) setStep(i);
-  }
+  const setAnswer = useCallback((id, val) => {
+    setAnswers((prev) => ({ ...prev, [id]: val }));
+  }, [setAnswers]);
 
-  function exportJSON() {
-    const payload = {
-      meta: { brand: BRAND.name, year: BRAND.year, createdAt: new Date().toISOString() },
-      answers: answers
-    };
-    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const handlePDFUploadSuccess = useCallback((extractedData) => {
+    setAnswers((prev) => {
+      const fieldMappings = {
+        'are_you_married_': 'are_you_married',
+        'wages_current_year_not_owned': 'wages_current_year',
+        'wages_next_year_not_owned': 'wages_next_year',
+        'do_you_have_any_children_': 'do_you_have_children',
+        'plan_work_at_home': 'work_from_home',
+      };
+
+      const mappedData = {};
+      let fieldsAutoFilled = 0;
+      let totalFieldsProcessed = 0;
+      
+      Object.keys(extractedData).forEach(key => {
+        const frontendKey = fieldMappings[key] || key;
+        totalFieldsProcessed++;
+        
+        if (prev[frontendKey] === undefined || prev[frontendKey] === null || prev[frontendKey] === '') {
+          mappedData[frontendKey] = extractedData[key];
+          if (extractedData[key] !== null && extractedData[key] !== undefined && extractedData[key] !== '') {
+            fieldsAutoFilled++;
+          }
+        }
+      });
+
+      console.log(`Auto-filled ${fieldsAutoFilled} fields from PDF (${totalFieldsProcessed} total fields processed)`);
+      
+      setTimeout(() => {
+        setToast({ 
+          message: ` Successfully auto-filled ${fieldsAutoFilled} fields from PDF. You can edit any field as needed.`, 
+          type: 'success' 
+        });
+      }, 100);
+      
+      return { ...prev, ...mappedData };
+    });
+  }, [setAnswers]);
+
+  const handleToastClose = useCallback(() => {
+    setToast({ message: "", type: "" });
+  }, []);
+
+  useEffect(() => {
+    if (toast.message) {
+      const timer = setTimeout(() => setToast({ message: "", type: "" }), 4000);
+      return () => clearTimeout(timer);
+    }
+  }, [toast]);
+
+  const exportJSON = useCallback(() => {
+    const payload = { meta: { brand: BRAND.name }, answers };
+    const dataStr = JSON.stringify(payload, null, 2);
+    const blob = new Blob([dataStr], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `accountingbiz_tax_answers_${BRAND.year}_${new Date().toISOString()}.json`;
-    a.click();
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `tax_return_${Date.now()}.json`;
+    link.click();
     URL.revokeObjectURL(url);
-    setToast({ message: 'Tax plan exported successfully!', type: 'success' });
-  }
+    setToast({ message: 'JSON file downloaded successfully!', type: 'success' });
+  }, [answers]);
+
+  const goNext = useCallback(() => setStep((s) => Math.min(s + 1, template.length - 1)), []);
+  const goPrev = useCallback(() => setStep((s) => Math.max(s - 1, 0)), []);
+  const goToStep = useCallback((idx) => setStep(idx), []);
+
+  const template = useMemo(() => [
+    {
+      title: "Personal Information",
+      questions: [
+        { id: "your_first_name", label: "Your First Name", type: "text", required: true, placeholder: "John" },
+        { id: "your_last_name", label: "Your Last Name", type: "text", required: true, placeholder: "Doe" },
+        { id: "your_date_of_birth", label: "Your Date of Birth", type: "date", required: true },
+        { id: "your_social_security_number", label: "Your Social Security Number", type: "ssn", required: true, placeholder: "XXX-XX-XXXX", help: "Stored locally only. Will be masked for display." },
+        { id: "your_occupation", label: "Your Occupation", type: "text", placeholder: "Software Engineer" },
+      ],
+    },
+    {
+      title: "Marital Status",
+      questions: [
+        { id: "are_you_married", label: "Are you married?", type: "bool", required: true },
+        { id: "filing_status", label: "Filing Status", type: "select", options: FILING_STATUSES, show_if: () => answers.are_you_married, placeholder: "Select filing status" },
+        { id: "spouse_first_name", label: "Spouse's First Name", type: "text", is_spouse: true, show_if: () => answers.are_you_married },
+        { id: "spouse_last_name", label: "Spouse's Last Name", type: "text", is_spouse: true, show_if: () => answers.are_you_married },
+        { id: "spouse_date_of_birth", label: "Spouse's Date of Birth", type: "date", is_spouse: true, show_if: () => answers.are_you_married },
+        { id: "spouse_social_security_number", label: "Spouse's SSN", type: "ssn", is_spouse: true, show_if: () => answers.are_you_married, placeholder: "XXX-XX-XXXX" },
+        { id: "spouse_occupation", label: "Spouse's Occupation", type: "text", is_spouse: true, show_if: () => answers.are_you_married },
+      ],
+    },
+    {
+      title: "Address",
+      questions: [
+        { id: "your_street_address", label: "Street Address", type: "text", required: true, placeholder: "123 Main St, Apt 4B" },
+        { id: "your_city", label: "City", type: "text", required: true, placeholder: "New York" },
+        { id: "your_state", label: "State", type: "select", options: STATES, required: true, placeholder: "Select state" },
+        { id: "your_zip_code", label: "ZIP Code", type: "text", required: true, placeholder: "10001" },
+      ],
+    },
+    {
+      title: "Income (W-2 Wages)",
+      questions: [
+        { id: "wages_current_year", label: "Your W-2 Wages (Current Year)", type: "number", placeholder: "50000", help: "Enter total wages from your W-2 for the current year." },
+        { id: "wages_next_year", label: "Your Expected W-2 Wages (Next Year)", type: "number", placeholder: "55000", help: "Optional: Estimate for planning purposes." },
+        { id: "spouse_wages_current_year", label: "Spouse's W-2 Wages (Current Year)", type: "number", is_spouse: true, show_if: () => answers.are_you_married, placeholder: "45000" },
+        { id: "spouse_wages_next_year", label: "Spouse's Expected W-2 Wages (Next Year)", type: "number", is_spouse: true, show_if: () => answers.are_you_married, placeholder: "47000" },
+      ],
+    },
+    {
+      title: "Dependents",
+      questions: [
+        { id: "do_you_have_children", label: "Do you have any children or dependents?", type: "bool" },
+      ],
+      special_component: "DependentForm",
+    },
+    {
+      title: "Home Office",
+      questions: [
+        { id: "work_from_home", label: "Do you plan to work from home regularly?", type: "bool" },
+        { id: "home_ownership", label: "Do you own or rent your home?", type: "select", options: OWNERSHIP_OPTIONS, show_if: () => answers.work_from_home, placeholder: "Select ownership" },
+        { id: "home_square_footage", label: "Total Home Square Footage", type: "number", show_if: () => answers.work_from_home, placeholder: "2000" },
+        { id: "home_office_square_footage", label: "Home Office Square Footage", type: "number", show_if: () => answers.work_from_home, placeholder: "200", help: "The area exclusively used for business." },
+      ],
+    },
+    {
+      title: "Business Income",
+      questions: [
+        { id: "export_net_profit", label: "Export Net Profit", type: "number", placeholder: "0", help: "Net profit from export activities" },
+        { id: "export_gross_revenue", label: "Export Gross Revenue", type: "number", placeholder: "0", help: "Gross revenue from export activities" },
+      ],
+    },
+    {
+      title: "Work Opportunity Tax Credit (WOTC)",
+      questions: [
+        { id: "wotc_group1", label: "Total employees: Qualified Veteran (less than 1 year post-discharge)", type: "number", placeholder: "0" },
+        { id: "wotc_group2", label: "Total employees: Qualified Veteran (unemployed 4-6 months)", type: "number", placeholder: "0" },
+        { id: "wotc_group3", label: "Total employees: Qualified Veteran (unemployed 6+ months)", type: "number", placeholder: "0" },
+        { id: "wotc_group4", label: "Total employees: Qualified Veteran with disability (unemployed 6+ months)", type: "number", placeholder: "0" },
+        { id: "wotc_group5", label: "Total employees: Qualified Summer Youth Employee", type: "number", placeholder: "0" },
+        { id: "wotc_group6", label: "Total employees: Long-Term Family Assistance recipients", type: "number", placeholder: "0" },
+      ],
+    },
+    {
+      title: "Additional Notes",
+      questions: [
+        { id: "other_income_notes", label: "Other Income Notes", type: "textarea", placeholder: "Describe any additional income sources (rental, freelance, investments, etc.)" },
+        { id: "home_office_expenses_notes", label: "Home Office Expenses Notes", type: "textarea", placeholder: "Describe any home office expenses you want to discuss." },
+        { id: "international_notes", label: "International Tax Notes", type: "textarea", placeholder: "Any foreign income, accounts, or residency matters?" },
+        { id: "client_notes", label: "General Notes / Questions", type: "textarea", placeholder: "Anything else you'd like your tax advisor to know?" },
+      ],
+    },
+  ], [answers]);
+
+  const currentSection = template[step];
 
   const filteredQuestions = useMemo(() => {
-    return currentSection?.questions?.filter(q => {
-      if (q.conditional) {
-        return q.conditional(answers);
-      }
-      return true;
-    }) || [];
+    if (!currentSection?.questions) return [];
+    return currentSection.questions.filter((q) => !q.show_if || q.show_if());
   }, [currentSection, answers]);
 
-
-  // Calculate completion percentage based on fields with values
-  const totalFields = template.reduce((acc, s) => acc + (s.questions?.length || 0) + (s.special_component === 'DependentForm' ? 1 : 0), 0);
+  const totalFields = useMemo(() => {
+    let count = 0;
+    template.forEach((sec) => {
+      if (sec.questions) {
+        sec.questions.forEach((q) => {
+          if (!q.show_if || q.show_if()) {
+            count++;
+          }
+        });
+      }
+      if (sec.special_component === "DependentForm" && answers.dependents && answers.dependents.length > 0) {
+        count += answers.dependents.length * 5;
+      }
+    });
+    return count;
+  }, [template, answers]);
 
   const completedFields = useMemo(() => {
     let count = 0;
-    // Count simple fields
     Object.keys(answers).forEach(key => {
       const val = answers[key];
-      // Check if value is meaningful (not null/undefined/empty string, or is boolean true)
       if (val !== null && val !== undefined && (typeof val === 'boolean' ? val : (String(val).trim() !== ''))) {
         count++;
       }
     });
-    // Add dynamic dependent count (if any are present)
     if (answers.dependents && answers.dependents.length > 0) {
         count += answers.dependents.length;
     }
@@ -499,9 +621,7 @@ export default function App() {
 
   const completionPercentage = Math.min(100, Math.round((completedFields / (totalFields || 1)) * 100));
 
-
   return (
-    // Explicitly adding text-slate-900 here to ensure all text is dark grey, even if other classes fail.
     <div className="min-h-screen bg-slate-50 p-6 font-sans text-slate-900">
       <header className="flex items-center justify-between mb-6 border-b pb-4">
         <div className="flex items-center gap-4">
@@ -519,7 +639,6 @@ export default function App() {
         </div>
       </header>
 
-      {/* Progress Stepper */}
       <div className="mb-6">
         <div className="flex items-center gap-2 overflow-x-auto pb-2 border-b">
           {template.map((sec, i) => (
@@ -532,6 +651,15 @@ export default function App() {
 
       <main className="grid lg:grid-cols-3 gap-6">
         <section className="lg:col-span-2">
+          {step === 0 && (
+            <PDFUploadSection 
+              onUploadSuccess={handlePDFUploadSuccess}
+              setToast={setToast}
+              isUploading={isUploading}
+              setIsUploading={setIsUploading}
+            />
+          )}
+
           <Card className="mb-4">
             <CardHeader>
               <CardTitle>{currentSection?.title}</CardTitle>
@@ -539,7 +667,6 @@ export default function App() {
             </CardHeader>
             <CardContent>
               <div className="space-y-6">
-                {/* Regular Questions */}
                 {filteredQuestions.map((q) => (
                   <QuestionInput
                     key={q.id}
@@ -550,7 +677,6 @@ export default function App() {
                   />
                 ))}
 
-                {/* Special Components (e.g., Dependents) */}
                 {currentSection?.special_component === "DependentForm" && (
                   <DependentForm
                     answers={answers}
@@ -588,7 +714,6 @@ export default function App() {
                 </Button>
                 <Button variant="outline" onClick={() => {
                   const payload = { meta: { brand: BRAND.name }, answers };
-                  // Note: document.execCommand('copy') is more reliable in iframes than navigator.clipboard.writeText
                   const el = document.createElement('textarea');
                   el.value = JSON.stringify(payload, null, 2);
                   document.body.appendChild(el);
